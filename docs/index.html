@@ -293,6 +293,25 @@
   .copy:hover { color: var(--paper); border-color: var(--dim); }
   .copy:focus-visible { outline: 2px solid var(--amber); }
   .code + .code { margin-top: 22px; }
+  .dmg-card { padding: 26px 24px; display: flex; flex-direction: column; gap: 16px; }
+  .dmg-card .dmg-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .dmg-card .dmg-title { font: 600 18px/1.2 var(--sans); color: var(--paper); }
+  .dmg-card .dmg-ver { font: 500 12.5px var(--mono); color: var(--amber); }
+  .dmg-card p { margin: 0; color: var(--dim); font-size: 14.5px; }
+  .dmg-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .dev-install { margin-top: 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--ink-2); overflow: hidden; }
+  .dev-install summary {
+    cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 15px 18px; font: 500 14px var(--mono); color: var(--dim); transition: color .2s;
+  }
+  .dev-install summary::-webkit-details-marker { display: none; }
+  .dev-install summary:hover { color: var(--paper); }
+  .dev-install summary::after { content: "+"; font-size: 18px; color: var(--amber); line-height: 1; }
+  .dev-install[open] summary::after { content: "−"; }
+  .dev-install[open] summary { border-bottom: 1px solid var(--line); color: var(--paper); }
+  .dev-install .dev-body { padding: 18px; display: grid; gap: 14px; }
+  .dev-install .dev-note { margin: 0; color: var(--dim); font-size: 14px; }
+  .dev-install .window { box-shadow: none; }
   .reqs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
 
   footer { border-top: 1px solid var(--line); padding: 50px 0 60px; color: var(--faint); font-size: 14px; }
@@ -378,13 +397,13 @@
           </h1>
           <p class="lede">betterMeet lives behind one small eye in your menu bar. It captures your meetings, you and them on separate tracks, and turns them into transcripts. Between calls, hold <kbd>Right ⌥</kbd> and it types your words into any app. Recognition runs on your Mac.</p>
           <div class="hero-ctas">
-            <a class="btn primary" href="#install">Install from source</a>
+            <a class="btn primary" href="#install">Download for macOS</a>
             <a class="btn ghost" href="https://github.com/flup-repo/betterMeet">
               <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
               View on GitHub
             </a>
           </div>
-          <div class="hero-meta"><span>macOS 15+</span><span>Apple Silicon recommended</span><span>Parakeet v3, on device</span></div>
+          <div class="hero-meta"><span>macOS 15+</span><span>Apple Silicon</span><span>Parakeet v3, on device</span></div>
         </div>
         <div class="big-eye" id="bigEye" aria-hidden="true">
           <svg viewBox="0 0 24 24">
@@ -550,11 +569,11 @@
         </div>
         <div class="card reveal">
           <h3>Out of the way</h3>
-          <p>No Dock icon and no main window. A LaunchAgent starts it at login, and the menu shows what it's doing: recording, transcribing a track, or dictating.</p>
+          <p>No Dock icon and no main window. It lives quietly in the menu bar and shows what it's doing: recording, transcribing a track, or dictating.</p>
         </div>
         <div class="card reveal">
-          <h3>One file to install</h3>
-          <p>The icons, the Info.plist and the permissions metadata are all compiled into a single executable in <code>/usr/local/bin</code>. There's no separate resource bundle to install.</p>
+          <h3>One small app</h3>
+          <p>A native Swift macOS app in a ~3.4 MB disk image. Drag it to <code>/Applications</code> and open it — no Electron, no runtime dependencies.</p>
         </div>
       </div>
     </div>
@@ -580,29 +599,39 @@
     <span class="chapter-num" aria-hidden="true">⌥</span>
     <div class="wrap">
       <span class="eyebrow reveal">Install</span>
-      <h2 class="reveal">Build it. <em>Blink.</em> Done.</h2>
-      <p class="lede reveal">betterMeet builds from source with Swift 6. The steps below install the binary and a LaunchAgent that starts it at every login.</p>
+      <h2 class="reveal">Download. <em>Drag.</em> Done.</h2>
+      <p class="lede reveal">Grab the macOS disk image from GitHub Releases, drag betterMeet to Applications, and open it. No Swift toolchain required.</p>
 
       <div class="install-grid">
         <ol class="steps reveal">
-          <li><div><h3>Clone and build</h3><p>From the repository root. If you're updating, stop any recording and quit the app first.</p></div></li>
-          <li><div><h3>Install through a fresh file</h3><p>Replacing the running binary in place trips macOS code signing. Copying to a temporary file and moving it into place avoids that.</p></div></li>
-          <li><div><h3>Grant permissions</h3><p>Allow microphone and system audio the first time you record. Right ⌥ dictation also needs Accessibility and Input Monitoring.</p></div></li>
-          <li><div><h3>Look for the eye</h3><p>It's closed while idle and opens while it works.</p></div></li>
+          <li><div><h3>Download the DMG</h3><p>Get <code>betterMeet-1.0.0.dmg</code> from the latest GitHub Release.</p></div></li>
+          <li><div><h3>Drag to Applications</h3><p>Open the disk image and drop <code>betterMeet.app</code> into your <code>Applications</code> folder.</p></div></li>
+          <li><div><h3>Open and allow</h3><p>Launch betterMeet. Because it's ad-hoc signed, macOS may block the first run: open <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>, or clear quarantine with the command on the right.</p></div></li>
+          <li><div><h3>Grant permissions</h3><p>Allow microphone and system audio on first recording, plus Accessibility and Input Monitoring for <kbd>Right ⌥</kbd> dictation. Add betterMeet to <strong>Login Items</strong> to start it at login.</p></div></li>
         </ol>
 
         <div class="reveal">
           <div class="window code">
-            <div class="bar"><i></i><i></i><i></i><span class="t">zsh</span><button class="copy" data-copy="build">Copy</button></div>
-<pre id="build"><span class="p">$ </span>git clone https://github.com/flup-repo/betterMeet.git
-<span class="p">$ </span>cd betterMeet
-<span class="p">$ </span>swift build -c release
-<span class="p">$ </span>sudo mkdir -p /usr/local/bin
-<span class="p">$ </span>tmp=$(sudo mktemp /usr/local/bin/betterMeet.XXXXXX) &amp;&amp;
-    sudo install -o root -g wheel -m 755 .build/release/betterMeet "$tmp" &amp;&amp;
-    sudo mv -f "$tmp" /usr/local/bin/betterMeet &amp;&amp;
-    /usr/local/bin/betterMeet install --launch-at-login</pre>
+            <div class="bar"><i></i><i></i><i></i><span class="t">betterMeet-1.0.0.dmg · macOS 15+ (Apple Silicon)</span></div>
+            <div class="dmg-card">
+              <div class="dmg-head">
+                <span class="dmg-title">betterMeet for macOS</span>
+                <span class="dmg-ver">v1.0.0 · ~3.4 MB</span>
+              </div>
+              <p>Drag <code>betterMeet.app</code> into <code>Applications</code> and launch it. The eye icon appears in your menu bar — closed while idle, open while working.</p>
+              <div class="dmg-actions">
+                <a class="btn primary" href="https://github.com/flup-repo/betterMeet/releases/download/v1.0.0/betterMeet-1.0.0.dmg">Download v1.0.0 (.dmg)</a>
+                <a class="btn ghost" href="https://github.com/flup-repo/betterMeet/releases/latest">Release notes</a>
+              </div>
+            </div>
           </div>
+
+          <div class="window code">
+            <div class="bar"><i></i><i></i><i></i><span class="t">zsh · optional Gatekeeper helper</span><button class="copy" data-copy="quarantine">Copy</button></div>
+<pre id="quarantine"><span class="c"># Only needed if macOS blocks the first launch of the ad-hoc signed app</span>
+<span class="p">$ </span>xattr -cr /Applications/betterMeet.app</pre>
+          </div>
+
           <div class="window code">
             <div class="bar"><i></i><i></i><i></i><span class="t">~/.config/betterMeet/config.json · optional</span><button class="copy" data-copy="cfg">Copy</button></div>
 <pre id="cfg">{
@@ -617,10 +646,29 @@
   }
 }</pre>
           </div>
+
+          <details class="dev-install">
+            <summary>Development: build and install from source</summary>
+            <div class="dev-body">
+              <p class="dev-note">For local development with Swift 6. Stop any recording and quit the app before updating; installing through a fresh temp file avoids macOS code-signing cache issues.</p>
+              <div class="window code">
+                <div class="bar"><i></i><i></i><i></i><span class="t">zsh</span><button class="copy" data-copy="build">Copy</button></div>
+<pre id="build"><span class="p">$ </span>git clone https://github.com/flup-repo/betterMeet.git
+<span class="p">$ </span>cd betterMeet
+<span class="p">$ </span>swift build -c release
+<span class="p">$ </span>sudo mkdir -p /usr/local/bin
+<span class="p">$ </span>tmp=$(sudo mktemp /usr/local/bin/betterMeet.XXXXXX) &amp;&amp;
+    sudo install -o root -g wheel -m 755 .build/release/betterMeet "$tmp" &amp;&amp;
+    sudo mv -f "$tmp" /usr/local/bin/betterMeet &amp;&amp;
+    /usr/local/bin/betterMeet install --launch-at-login</pre>
+              </div>
+            </div>
+          </details>
+
           <div class="reqs">
             <span class="chip">macOS 15 or later</span>
-            <span class="chip">Swift 6</span>
-            <span class="chip">Apple Silicon recommended</span>
+            <span class="chip">Apple Silicon</span>
+            <span class="chip">Swift 6 (development only)</span>
           </div>
         </div>
       </div>

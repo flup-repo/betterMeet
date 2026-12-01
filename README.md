@@ -5,24 +5,23 @@ For meetings, it records your microphone and system audio separately,
 then transcribes them locally. 
 Model weights download on first use.
 
-Requires macOS 15+ and Swift 6 to build. Apple Silicon is recommended.
+Requires macOS 15+ (Apple Silicon). Swift 6 is only required if building from source.
 
-## Build and install
+## Install
 
-Run from the repository root. Stop any recording and quit the app before updating.
+1. Download **`betterMeet-1.0.0.dmg`** from the [latest GitHub Release](https://github.com/flup-repo/betterMeet/releases/latest).
+2. Open the `.dmg` and drag **betterMeet.app** into **Applications**.
+3. Open **betterMeet** from Applications — the eye icon appears in your menu bar.
+   - Because the release build is ad-hoc signed (not Apple-notarized), macOS may block the first launch. If prompted, dismiss the dialog, open **System Settings → Privacy & Security**, and click **Open Anyway** — or remove the quarantine attribute in Terminal:
 
-```sh
-swift build -c release
-sudo mkdir -p /usr/local/bin
-tmp=$(sudo mktemp /usr/local/bin/betterMeet.XXXXXX) &&
-  sudo install -o root -g wheel -m 755 .build/release/betterMeet "$tmp" &&
-  sudo mv -f "$tmp" /usr/local/bin/betterMeet &&
-  /usr/local/bin/betterMeet install --launch-at-login
-```
+     ```sh
+     xattr -cr /Applications/betterMeet.app
+     ```
 
-This installs and starts the LaunchAgent, including on future logins. The fresh
-file avoids the code-signing cache issue seen with in-place updates. The agent
-runs `/usr/local/bin/betterMeet`, not the build output.
+4. Grant microphone and system-audio permissions when prompted on your first recording. For **Right ⌥** dictation, also grant **Accessibility** and **Input Monitoring**.
+5. *(Optional)* To start betterMeet automatically at login, add it in **System Settings → General → Login Items & Extensions**.
+
+To run CLI commands (such as `transcribe`, `dictation-benchmark`, or `doctor`) with the app install, invoke `/Applications/betterMeet.app/Contents/MacOS/betterMeet`.
 
 ## Record
 
@@ -161,10 +160,35 @@ menu-bar instance alongside the LaunchAgent.
 
 ## Development
 
+Requires Swift 6.
+
 ```sh
 swift build
 swift test
 python3 -m unittest discover -s Scripts -p 'test_*.py'
+```
+
+### Build and install from source
+
+Run from the repository root. Stop any recording and quit the app before updating.
+
+```sh
+swift build -c release
+sudo mkdir -p /usr/local/bin
+tmp=$(sudo mktemp /usr/local/bin/betterMeet.XXXXXX) &&
+  sudo install -o root -g wheel -m 755 .build/release/betterMeet "$tmp" &&
+  sudo mv -f "$tmp" /usr/local/bin/betterMeet &&
+  /usr/local/bin/betterMeet install --launch-at-login
+```
+
+This installs and starts the LaunchAgent, including on future logins. The fresh
+file avoids the code-signing cache issue seen with in-place updates. The agent
+runs `/usr/local/bin/betterMeet`, not the build output.
+
+To package a release `.app` bundle and `.dmg` under `dist/`:
+
+```sh
+./Scripts/build_dmg.sh 1.0.0
 ```
 
 Use `.build/debug/betterMeet transcribe` to test without replacing the installed
